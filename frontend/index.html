@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TrussLab: Bridge Engineering Game with Real Structural Physics</title>
+  <meta name="description" content="Design truss bridges, load them with trucks and buses, and watch real structural analysis decide if they stand. Buckling, tension, cables, arches and real engineering failures. Free in your browser.">
+  <meta property="og:title" content="TrussLab: Real engineering. Real collapse.">
+  <meta property="og:description" content="Build bridges that obey real structural physics. 15 levels, Calc Challenges and online leaderboards.">
+  <meta name="theme-color" content="#0d1117">
+  <!--CSP-->
+  <!--SITE_META-->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<noscript><p style="padding:24px;font:16px system-ui">TrussLab needs JavaScript. Please enable it and reload.</p></noscript>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 9H10a6 6 0 000 12h3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6" fill="currentColor"/><circle cx="19" cy="5" r="2.6" fill="currentColor"/><path d="M6.5 17.5l11-11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 01-10 0zM7 5H3.5v1.5A3.5 3.5 0 007 10M17 5h3.5v1.5A3.5 3.5 0 0117 10M12 13v4M8 21h8M9.5 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.5 9.8L5 3h4l3 5 3-5h4l-3.5 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 12.3l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z" fill="currentColor"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2.1"/><rect x="7" y="5.5" width="10" height="4" rx="1" fill="currentColor"/><circle cx="8.5" cy="13.5" r="1.2" fill="currentColor"/><circle cx="12" cy="13.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="13.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="17.5" r="1.2" fill="currentColor"/><circle cx="12" cy="17.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="17.5" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8.5 8.5 0 00-6 2.5L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4.5l3.5 3.5V16h-8z" fill="currentColor"/><circle cx="6" cy="17.5" r="2.2" fill="#0d1117" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17.5" r="2.2" fill="#0d1117" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2L5 13.5h6L9.5 22 19 9.5h-6z" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-fast" viewBox="0 0 24 24"><path d="M3 5.5v13L11.5 12zM12 5.5v13L20.5 12z" fill="currentColor"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 64 64"><rect x="2" y="10" width="60" height="44" rx="9" fill="#0b6b3a"/><rect x="5" y="13" width="54" height="38" rx="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M11 42h42M11 42l9-16 9 16 9-16 9 16 6-11M20 26h27" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 46h48" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="vignette"></div>
+
+<div id="splash" class="splash" aria-hidden="true">
+  <svg class="splash-logo"><use href="#i-logo"/></svg>
+  <div class="splash-name">TRUSS<span>LAB</span></div>
+  <div class="splash-bar"><i></i></div>
+</div>
+
+<div id="fatal" class="fatal" hidden role="alert"><div><h2>Something went wrong</h2><p>Your saved bridges are safe.</p><button class="btn btn-go" id="btn-reload">Reload</button></div></div>
+
+<main id="ui">
+  <!-- TITLE -->
+  <section class="screen" id="scr-title">
+    <div class="title-wrap">
+      <div class="sign">
+        <div class="sign-inner">
+          <span class="sign-route">ROUTE 360</span>
+          <h1>TRUSS<span>LAB</span></h1>
+          <p>Real engineering. Real collapse.</p>
+        </div>
+        <i class="post l"></i><i class="post r"></i>
+      </div>
+      <nav class="title-menu">
+        <button class="btn btn-go btn-xl" id="t-play"><svg><use href="#i-play"/></svg><span><b id="t-play-label">Play</b><small id="t-play-sub">Level 1-1</small></span></button>
+        <div class="title-row">
+          <button class="btn btn-tile" id="t-calc"><svg><use href="#i-calc"/></svg><span>Calc Challenges</span></button>
+          <button class="btn btn-tile" id="t-board"><svg><use href="#i-trophy"/></svg><span>Leaderboards</span></button>
+          <button class="btn btn-tile" id="t-ach"><svg><use href="#i-medal"/></svg><span>Achievements</span></button>
+          <button class="btn btn-tile" id="t-settings"><svg><use href="#i-gear"/></svg><span>Settings</span></button>
+        </div>
+        <div class="title-stats"><span><svg><use href="#i-star"/></svg><b id="t-stars">0</b>/45</span><span><svg><use href="#i-medal"/></svg><b id="t-ach-count">0</b>/12</span><span id="t-online" class="online off">offline</span></div>
+      </nav>
+    </div>
+    <footer class="title-foot">Resilience Technologies Labs · structural analysis by the direct stiffness method</footer>
+  </section>
+
+  <!-- LEVEL MAP -->
+  <section class="screen" id="scr-map" hidden>
+    <header class="topbar">
+      <button class="icon-btn" data-go="title" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <h2 class="bar-title">Choose a crossing</h2>
+      <div class="pill"><svg><use href="#i-star"/></svg><b id="m-stars">0</b>/45</div>
+    </header>
+    <div class="map-body">
+      <div class="world-tabs" id="world-tabs" role="tablist"></div>
+      <div class="world-banner" id="world-banner"></div>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="scr-play" hidden>
+    <header class="hud">
+      <button class="icon-btn" id="p-pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      <div class="hud-title"><small id="p-world"></small><b id="p-name"></b></div>
+      <div class="budget" id="p-budget">
+        <div class="budget-top"><span id="p-cost">$0</span><small>of <b id="p-budget-val">$0</b></small></div>
+        <div class="budget-bar"><i id="p-budget-fill"></i><em class="tick t3" id="p-t3"><svg><use href="#i-star"/></svg>3</em><em class="tick t2" id="p-t2"><svg><use href="#i-star"/></svg>2</em></div>
+      </div>
+      <div class="hud-tools">
+        <button class="icon-btn" id="p-undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
+        <button class="icon-btn" id="p-redo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
+      </div>
+    </header>
+    <div class="brief" id="p-brief"><span class="veh" id="p-veh"><svg><use href="#i-truck"/></svg><b id="p-veh-name"></b></span><span id="p-brief-text"></span><button class="x" id="p-brief-x" aria-label="Hide"><svg><use href="#i-close"/></svg></button></div>
+    <div class="file-card" id="p-file" hidden></div>
+
+    <aside class="inspector" id="p-insp" hidden></aside>
+    <div class="test-hud" id="p-test" hidden>
+      <div class="legend"><span class="t">Tension</span><i></i><span class="c">Compression</span></div>
+      <div class="test-btns">
+        <button class="icon-btn" id="p-labels" aria-label="Force labels" title="Force labels"><svg><use href="#i-eye"/></svg></button>
+        <button class="icon-btn" id="p-speed" aria-label="Speed" title="Speed"><svg><use href="#i-fast"/></svg><span id="p-speed-v">1×</span></button>
+        <button class="btn btn-dark" id="p-stop"><svg><use href="#i-close"/></svg>Stop test</button>
+      </div>
+    </div>
+    <footer class="dock" id="p-dock">
+      <div class="tools" role="toolbar" aria-label="Tools">
+        <button class="tool on" data-tool="build" title="Build (B)"><svg><use href="#i-build"/></svg><span>Build</span></button>
+        <button class="tool" data-tool="move" title="Move joints (M)"><svg><use href="#i-move"/></svg><span>Move</span></button>
+        <button class="tool" data-tool="erase" title="Erase (E)"><svg><use href="#i-erase"/></svg><span>Erase</span></button>
+      </div>
+      <div class="mats" id="p-mats" role="listbox" aria-label="Materials"></div>
+      <button class="btn btn-go btn-test" id="p-go"><svg><use href="#i-truck"/></svg><span>Test</span></button>
+    </footer>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+
+  <!-- CALC LIST -->
+  <section class="screen" id="scr-calclist" hidden>
+    <header class="topbar">
+      <button class="icon-btn" data-go="title" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <h2 class="bar-title">Calc Challenges</h2>
+      <div class="pill"><svg><use href="#i-check"/></svg><b id="c-solved">0</b>/12</div>
+    </header>
+    <div class="calc-grid" id="calc-grid"></div>
+  </section>
+
+  <!-- CALC PROBLEM -->
+  <section class="screen" id="scr-calc" hidden>
+    <header class="topbar">
+      <button class="icon-btn" data-go="calclist" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div class="hud-title"><small id="cq-method"></small><b id="cq-title"></b></div>
+      <div class="pill" id="cq-diff"></div>
+    </header>
+    <div class="calc-panel" id="cq-panel"></div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section class="screen" id="scr-board" hidden>
+    <header class="topbar">
+      <button class="icon-btn" data-go="title" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <h2 class="bar-title">Leaderboards</h2>
+      <div class="pill online" id="lb-status">offline</div>
+    </header>
+    <div class="board-body">
+      <div class="board-tabs" id="lb-tabs"></div>
+      <div class="board-card" id="lb-card"></div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section class="screen" id="scr-ach" hidden>
+    <header class="topbar">
+      <button class="icon-btn" data-go="title" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <h2 class="bar-title">Achievements</h2>
+      <div class="pill"><svg><use href="#i-medal"/></svg><b id="a-count">0</b>/12</div>
+    </header>
+    <div class="ach-grid" id="ach-grid"></div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden><div class="modal-card" id="modal-card" role="dialog" aria-modal="true"></div></div>
+<div id="unlock" class="unlock" hidden></div>
+
+<script src="js/boot.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/api.js"></script>
+<script src="js/game.js"></script>
+<script src="js/game2.js"></script>
+</body>
+</html>

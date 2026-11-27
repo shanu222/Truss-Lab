@@ -1,0 +1,21 @@
+{
+  "name": "trusslab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrussLab: bridge engineering game with real structural analysis. Frontend (Vercel) + API (Railway) + PostgreSQL.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node frontend/build.mjs",
+    "start": "node backend/src/server.js",
+    "migrate": "node backend/src/migrate.js",
+    "levels": "node tools/author.cjs",
+    "test": "node tests/engine.test.mjs && node tests/levels.test.mjs",
+    "test:api": "node tests/api.test.mjs",
+    "test:e2e": "node frontend/build.mjs && python3 tests/e2e.py",
+    "preview": "node frontend/build.mjs && node tests/serve.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
