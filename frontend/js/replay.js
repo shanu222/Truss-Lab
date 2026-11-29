@@ -281,7 +281,7 @@
   function draw(ctx, t) {
     if (!R) return;
     const lv = app.level, cam = app.cam, d = R.sc.d, s = R.sc.steps[R.i];
-    S.drawWorld(ctx, cam, lv, app.world, t, { blueprint: s.kind !== 'test' });
+    S.drawWorld(ctx, cam, lv, app.world, t, { blueprint: s.kind !== 'test', subtle: true });
     if (s.kind === 'test') {
       const r = R.sc.r, wb = -Math.min(...E.VEHICLES[lv.vehicle].axles.map((a) => a.dx));
       const f = R.truck ? R.truck.front : lv.gap[0] - 7;

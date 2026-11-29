@@ -8,17 +8,32 @@
   // deterministic pseudo-random for scenery
   function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-  function camera(level, W, H, insets) {
+  // insets: screen space reserved by UI. insets.focus = frame the structure tightly (gameplay);
+  // otherwise frame the whole valley (title/menu scenery). view = { zoom, px, py } user zoom & pan (world units).
+  function camera(level, W, H, insets, view) {
     const ins = Object.assign({ top: 70, bottom: 120, left: 16, right: 16 }, insets || {});
-    const ys = [level.zone.y0, level.zone.y1, level.water - 1.5, level.deckY].concat(level.anchors.map((a) => a.y));
-    const xmin = level.gap[0] - 5, xmax = level.gap[1] + 5;
-    const ymin = Math.min(...ys) - 1.2, ymax = Math.max(...ys) + 2.2;
-    const aw = Math.max(100, W - ins.left - ins.right), ah = Math.max(100, H - ins.top - ins.bottom);
-    const s = Math.min(aw / (xmax - xmin), ah / (ymax - ymin));
+    let xmin, xmax, ymin, ymax;
+    if (ins.focus) {
+      const ys = [level.zone.y0, level.zone.y1, level.deckY].concat(level.anchors.map((a) => a.y));
+      const span = level.gap[1] - level.gap[0];
+      const portrait = H > W * 1.1;
+      const padX = portrait ? Math.max(0.5, span * 0.02) : Math.max(1.2, span * 0.06);
+      xmin = level.gap[0] - padX; xmax = level.gap[1] + padX;
+      ymin = Math.min(...ys) - 0.9; ymax = Math.max(...ys) + 0.9;
+      // show the water line too when it is close below the structure (it's where collapses end up)
+      if (level.water > ymin - 2.2) ymin = Math.min(ymin, level.water - 0.6);
+    } else {
+      const ys = [level.zone.y0, level.zone.y1, level.water - 1.5, level.deckY].concat(level.anchors.map((a) => a.y));
+      xmin = level.gap[0] - 5; xmax = level.gap[1] + 5;
+      ymin = Math.min(...ys) - 1.2; ymax = Math.max(...ys) + 2.2;
+    }
+    const aw = Math.max(100, W - ins.left - ins.right), ah = Math.max(80, H - ins.top - ins.bottom);
+    const v = view || { zoom: 1, px: 0, py: 0 };
+    const s = Math.min(aw / (xmax - xmin), ah / (ymax - ymin)) * (v.zoom || 1);
     const cx = ins.left + aw / 2, cy = ins.top + ah / 2;
-    const mx = (xmin + xmax) / 2, my = (ymin + ymax) / 2;
+    const mx = (xmin + xmax) / 2 + (v.px || 0), my = (ymin + ymax) / 2 + (v.py || 0);
     return {
-      s, W, H,
+      s, W, H, cx, cy, mx, my,
       x: (x) => cx + (x - mx) * s,
       y: (y) => cy - (y - my) * s,
       wx: (px) => mx + (px - cx) / s,
@@ -49,7 +64,7 @@
     }
   }
 
-  function drawSky(ctx, W, H, world, t) {
+  function drawSky(ctx, W, H, world, t, subtle) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, world.sky[0]); g.addColorStop(0.75, world.sky[1]); g.addColorStop(1, world.sky[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -68,8 +83,8 @@
     }
     // clouds
     const r = rng(11);
-    for (let i = 0; i < 6; i++) {
-      const cw = 90 + r() * 140, cy = H * (0.08 + r() * 0.28), speed = 6 + r() * 10;
+    for (let i = 0; i < (subtle ? 3 : 6); i++) {
+      const cw = (subtle ? 0.7 : 1) * (90 + r() * 140), cy = H * (0.08 + r() * 0.28), speed = 6 + r() * 10;
       const cx = ((r() * W + t * speed) % (W + cw * 2)) - cw;
       ctx.fillStyle = night ? 'rgba(160,170,220,0.12)' : 'rgba(255,255,255,0.55)';
       for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(cx + k * cw * 0.22, cy - (k % 2) * cw * 0.08, cw * 0.28, cw * 0.14, 0, 0, TAU); ctx.fill(); }
@@ -86,13 +101,25 @@
   function drawWorld(ctx, cam, level, world, t, opts) {
     const o = opts || {};
     const W = cam.W, H = cam.H, land = WORLD_LAND[world.id] || WORLD_LAND.creek;
-    drawSky(ctx, W, H, world, t);
+    const subtle = !!o.subtle;
+    drawSky(ctx, W, H, world, t, subtle);
     const deckPx = cam.y(level.deckY);
-    mountains(ctx, W, H, deckPx - cam.s * 5, cam.s * 7, land.far, 3 + world.id.length, 0);
-    mountains(ctx, W, H, deckPx - cam.s * 1.5, cam.s * 4, land.mid, 9 + world.id.length, 40);
+    // scenery heights in screen units so mountains stay a backdrop however far the camera zooms in
+    const unit = subtle ? Math.min(cam.s, H / 22) : cam.s;
+    if (subtle) ctx.globalAlpha = 0.55;
+    mountains(ctx, W, H, deckPx - unit * 5, unit * (subtle ? 4 : 7), land.far, 3 + world.id.length, 0);
+    mountains(ctx, W, H, deckPx - unit * 1.5, unit * (subtle ? 2.2 : 4), land.mid, 9 + world.id.length, 40);
+    ctx.globalAlpha = 1;
     // water
     const wy = cam.y(level.water), bed = cam.y(level.water - 3.5);
     const xL = cam.x(level.gap[0]), xR = cam.x(level.gap[1]);
+    // shaded gorge between the banks gives depth below the deck
+    const gTop = Math.max(0, deckPx), gBot = Math.min(H, wy);
+    if (gBot > gTop) {
+      const gg = ctx.createLinearGradient(0, gTop, 0, gBot);
+      gg.addColorStop(0, 'rgba(10,20,30,0.0)'); gg.addColorStop(1, 'rgba(10,20,30,0.35)');
+      ctx.fillStyle = gg; ctx.fillRect(xL, gTop, xR - xL, gBot - gTop);
+    }
     const wg = ctx.createLinearGradient(0, wy, 0, H);
     wg.addColorStop(0, land.water[0]); wg.addColorStop(1, land.water[1]);
     ctx.fillStyle = wg; ctx.fillRect(xL - 4, wy, xR - xL + 8, H - wy);
@@ -134,14 +161,17 @@
         const ly = cam.y(a.y);
         ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(ex - side * cam.s * 0.9, ly - 2, side * cam.s * 0.9, cam.s * 0.5);
       });
-      // trees
+      // trees: a few small ones set back from the abutment, so they never compete with the bridge
       const r = rng(side < 0 ? 21 : 37);
-      for (let k = 0; k < 7; k++) {
-        const d = 3.2 + k * 1.6 + r() * 1.2;
-        const tx = cam.x(edge + (side < 0 ? -d : d));
+      const nTrees = subtle ? 4 : 7;
+      if (subtle) ctx.globalAlpha = 0.6;
+      for (let k = 0; k < nTrees; k++) {
+        const d = (subtle ? 4.5 : 3.2) + k * (subtle ? 2.4 : 1.6) + r() * 1.2;
+        const tx = subtle ? ex + side * (unit * 2.2 + k * unit * 2.6) : cam.x(edge + (side < 0 ? -d : d));
         if (tx < -30 || tx > W + 30) continue;
-        pine(ctx, tx, deckPx + 1, cam.s * (1.3 + r() * 1.2), land.tree);
+        pine(ctx, tx, deckPx + 1, unit * (subtle ? 0.9 + r() * 0.6 : 1.3 + r() * 1.2), land.tree);
       }
+      ctx.globalAlpha = 1;
     };
     bank(-1); bank(1);
     // mid-river piers for pier anchors
@@ -152,6 +182,7 @@
       ctx.fillStyle = g; ctx.fillRect(px - w / 2, cam.y(a.y) + 4, w, H - cam.y(a.y));
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(px - w / 2, wy, w, 4);
     });
+    if (subtle) { ctx.fillStyle = 'rgba(8,14,22,0.22)'; ctx.fillRect(0, 0, W, H); }
     if (o.blueprint) drawBlueprint(ctx, cam, level, t);
     // abutments
     level.anchors.forEach((a) => drawAnchor(ctx, cam, a, level));

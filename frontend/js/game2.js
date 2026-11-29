@@ -412,6 +412,7 @@
     function resume() { closeModal(); if (app.test && app.test.paused) togglePauseTest(); }
   }
   $('#p-pause').addEventListener('click', () => { sfx.click(); openPause(); });
+  $('#p-fit').addEventListener('click', () => { sfx.click(); G.resetView(); });
 
   function showHelp(back) {
     const step = (ic, t, d) => `<div class="tip" style="display:flex;gap:12px;align-items:center;margin-top:8px"><span class="badge" style="width:42px;height:42px;font-size:20px;border-radius:12px">${icon(ic)}</span><div><b style="margin:0">${t}</b>${d}</div></div>`;
@@ -537,7 +538,7 @@
 
   function drawPlay(t) {
     const lv = app.level, cam = app.cam, d = app.design;
-    S.drawWorld(ctx, cam, lv, app.world, t, { blueprint: app.mode === 'build' });
+    S.drawWorld(ctx, cam, lv, app.world, t, { blueprint: app.mode === 'build', subtle: true });
     if (app.collapse) { drawCollapse(t); return; }
     if (app.mode === 'test' && app.test) {
       const T = app.test, s = T.result.steps[stepIndexFor(T.t > 0 ? T.front : null)] || T.result.steps[0];
@@ -595,7 +596,10 @@
     const xs = p.j.map((q) => q[0]), ys = p.j.map((q) => q[1]);
     const lvLike = { gap: [Math.min(...xs) - 1, Math.max(...xs) + 1], zone: { y0: Math.min(...ys) - 3.2, y1: Math.max(...ys) + 1.6 }, water: Math.min(...ys) - 1.5, deckY: Math.min(...ys), anchors: [] };
     const mobile = W < 680;
-    return S.camera(lvLike, W, H, { top: 90, bottom: mobile ? 330 : 40, left: 30, right: mobile ? 30 : 400 });
+    const pr = document.getElementById('cq-panel').getBoundingClientRect();
+    const hud = document.querySelector('#scr-calc .topbar').getBoundingClientRect();
+    const stacked = pr.left < W * 0.45; // panel spans the bottom on narrow screens
+    return S.camera(lvLike, W, H, { top: hud.bottom + 6, bottom: stacked ? H - pr.top + 10 : 30, left: 24, right: stacked ? 24 : W - pr.left + 16 });
   }
   function drawCalc(t) {
     const { W, H } = G.dims(), c = app.calc, p = c.p, cam = app.calcCam;
@@ -724,6 +728,7 @@
     panel.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { c.sign = b.dataset.s; sfx.click(); renderCalcPanel(feedback); }));
     panel.querySelector('#cq-check').addEventListener('click', checkCalc);
     panel.querySelector('#cq-show').addEventListener('click', () => { c.revealed = true; sfx.select(); renderCalcPanel(solutionHtml()); });
+    requestAnimationFrame(() => { if (app.calc) app.calcCam = calcCamera(); });
   }
   function correctValue() {
     const c = app.calc, p = c.p;

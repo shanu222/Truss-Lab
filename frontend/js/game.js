@@ -224,7 +224,7 @@
     app.design = ensureAnchors(clone(saved || lv.initial || emptyDesign(lv)), lv);
     app.hist = []; app.fut = []; app.sel = -1; app.hoverM = -1; app.hoverJ = -1; app.drag = null;
     app.mode = 'build'; app.test = null; app.collapse = null; app.fx = []; app.lastPeak = null;
-    app.tool = 'build';
+    app.tool = 'build'; app.view = { zoom: 1, px: 0, py: 0 }; const fitB = document.getElementById('p-fit'); if (fitB) fitB.hidden = true;
     app.mat = lv.materials.includes('road') ? (app.design.members.length ? lv.materials.find((m) => m !== 'road') || 'road' : 'road') : lv.materials[0];
     $('#p-world').textContent = `${app.world.name} · ${lv.id}`;
     $('#p-name').textContent = lv.name;
@@ -239,18 +239,45 @@
     app.cam = playCamera();
     updateBudget(); updateUndo(); renderInspector();
     if (!save.seenHelp) { save.seenHelp = true; persist(); setTimeout(showHelp, 450); }
+    else if (!save.seenZoomTip && root.matchMedia && root.matchMedia('(pointer: coarse)').matches) { save.seenZoomTip = true; persist(); setTimeout(() => toast('Tip: pinch to zoom, two fingers to pan. The ⤢ button fits the bridge again.'), 900); }
   }
+  // Camera insets come from the real on-screen UI, so the bridge fits any screen size or orientation.
+  function rectOf(id) { const el = document.getElementById(id); if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width || r.height ? r : null; }
   function playCamera() {
-    const mobile = W < 680;
-    let bottom = mobile ? 150 : 104;
-    const insp = document.getElementById('p-insp');
-    // on narrow screens the inspector sits above the dock: keep the bridge visible above it
-    if (W <= 900 && insp && !insp.hidden && app.sel >= 0) bottom = Math.max(bottom, H - insp.getBoundingClientRect().top + 8);
-    const rp = document.getElementById('rp-card');
-    if (app.replay && rp) bottom = Math.max(bottom, H - rp.getBoundingClientRect().top + 10);
-    if (app.replay) return S.camera(app.level, W, H, { top: mobile ? 128 : 84, bottom, left: 18, right: 18 });
-    return S.camera(app.level, W, H, { top: (mobile ? 128 : 84) + (app.briefHidden ? 0 : 44), bottom, left: 18, right: W > 900 && app.sel >= 0 ? 320 : 18 });
+    const hud = document.querySelector('#scr-play .hud');
+    let top = hud ? hud.getBoundingClientRect().bottom + 6 : 84;
+    const brief = !app.briefHidden && !app.replay ? rectOf('p-brief') : null;
+    if (brief) top = Math.max(top, brief.bottom + 8);
+    let bottom = 0;
+    const dock = app.mode === 'build' ? rectOf('p-dock') : app.mode === 'test' ? rectOf('p-test') : null;
+    if (dock) bottom = H - dock.top + 6;
+    const insp = rectOf('p-insp');
+    let right = 14;
+    if (insp && app.sel >= 0) { if (insp.left > W * 0.5) right = W - insp.left + 10; else bottom = Math.max(bottom, H - insp.top + 8); }
+    const rp = app.replay ? rectOf('rp-card') : null;
+    if (rp) bottom = Math.max(bottom, H - rp.top + 10);
+    return S.camera(app.level, W, H, { top, bottom: Math.max(bottom, 10), left: 14, right, focus: true }, app.view);
   }
+  // ---- zoom & pan (wheel, pinch, two-finger drag) ----
+  app.view = { zoom: 1, px: 0, py: 0 };
+  function setView(zoom, px, py) {
+    app.view.zoom = Math.max(1, Math.min(4, zoom));
+    // keep the structure reachable: limit panning to the zoomed-in slack
+    const lv = app.level, span = Math.max(lv.gap[1] - lv.gap[0], lv.zone.y1 - lv.zone.y0);
+    const lim = span * (1 - 1 / app.view.zoom) * 0.6;
+    app.view.px = Math.max(-lim, Math.min(lim, px)); app.view.py = Math.max(-lim, Math.min(lim, py));
+    if (app.view.zoom === 1) { app.view.px = 0; app.view.py = 0; }
+    app.cam = playCamera();
+    const fit = document.getElementById('p-fit'); if (fit) fit.hidden = app.view.zoom === 1;
+  }
+  function zoomAt(px, py, factor) {
+    const c = app.cam, wx = c.wx(px), wy = c.wy(py);
+    const z = Math.max(1, Math.min(4, app.view.zoom * factor));
+    app.view.zoom = z; app.cam = playCamera();
+    const c2 = app.cam; // shift so the world point under the cursor stays put
+    setView(z, app.view.px + (wx - c2.wx(px)), app.view.py + (wy - c2.wy(py)));
+  }
+  function resetView() { setView(1, 0, 0); }
   function setMode(mode) {
     app.mode = mode;
     const building = mode === 'build';
@@ -260,6 +287,7 @@
     $('#p-redo').disabled = !building || !app.fut.length;
     if (!building) { $('#p-insp').hidden = true; }
     else renderInspector();
+    if (app.level) requestAnimationFrame(() => { app.cam = playCamera(); });
   }
 
   function renderMats() {
@@ -459,10 +487,49 @@
   // Pointer input (play / build)
   // ======================================================================
   function stagePoint(e) { return { px: e.clientX, py: e.clientY, w: snap(app.cam.wx(e.clientX), app.cam.wy(e.clientY)) }; }
+  const touches = new Map();
+  let pinch = null, panDrag = null;
+  function pinchState() { const p = [...touches.values()]; return { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 }; }
+  cv.addEventListener('pointerdown', (e) => {
+    if (app.screen === 'play' && app.cam && (e.pointerType === 'touch')) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size === 2) { app.drag = null; pinch = Object.assign(pinchState(), { zoom: app.view.zoom }); return; }
+    }
+    if (app.screen === 'play' && app.cam && (e.button === 1 || e.button === 2)) { e.preventDefault(); panDrag = { x: e.clientX, y: e.clientY }; return; }
+  }, true);
+  cv.addEventListener('pointermove', (e) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && touches.size === 2) {
+      e.stopImmediatePropagation();
+      const n = pinchState(), c = app.cam;
+      const wx = c.wx(pinch.x), wy = c.wy(pinch.y);
+      app.view.zoom = Math.max(1, Math.min(4, pinch.zoom * n.d / Math.max(20, pinch.d))); app.cam = playCamera();
+      const c2 = app.cam;
+      setView(app.view.zoom, app.view.px + (wx - c2.wx(n.x)), app.view.py + (wy - c2.wy(n.y)));
+      pinch.x = n.x; pinch.y = n.y; pinch.zoom = app.view.zoom; pinch.d = n.d;
+      return;
+    }
+    if (panDrag) {
+      e.stopImmediatePropagation();
+      const c = app.cam;
+      setView(app.view.zoom, app.view.px - (e.clientX - panDrag.x) / c.s, app.view.py + (e.clientY - panDrag.y) / c.s);
+      panDrag = { x: e.clientX, y: e.clientY };
+    }
+  }, true);
+  const endTouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; if (panDrag && e.type !== 'pointermove') panDrag = null; };
+  cv.addEventListener('pointerup', endTouch, true);
+  cv.addEventListener('pointercancel', endTouch, true);
+  cv.addEventListener('contextmenu', (e) => { if (app.screen === 'play') e.preventDefault(); });
+  cv.addEventListener('wheel', (e) => {
+    if (app.screen !== 'play' || !app.cam) return;
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
+
   cv.addEventListener('pointerdown', (e) => {
     audio.unlock();
     if (app.screen === 'calc') { calcPointer(e); return; }
-    if (app.screen !== 'play' || app.mode !== 'build') return;
+    if (app.screen !== 'play' || app.mode !== 'build' || pinch || panDrag) return;
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* pointer already released */ }
     const p = stagePoint(e);
     const tol = e.pointerType === 'touch' ? 26 : 14;
@@ -485,6 +552,7 @@
   });
   cv.addEventListener('pointerup', (e) => {
     if (app.screen !== 'play' || app.mode !== 'build') return;
+    if (pinch) return;
     const d = app.drag; app.drag = null;
     if (!d) return;
     const p = stagePoint(e);
@@ -521,6 +589,9 @@
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
         const n = parseInt(e.key, 10);
         if (n >= 1 && n <= app.level.materials.length) { selectMat(app.level.materials[n - 1]); return; }
+        if (e.key === '0') resetView();
+        if (e.key === '=' || e.key === '+') zoomAt(W / 2, H / 2, 1.25);
+        if (e.key === '-') zoomAt(W / 2, H / 2, 0.8);
         if (e.key === 'b' || e.key === 'B') setTool('build');
         if (e.key === 'm' || e.key === 'M') setTool('move');
         if (e.key === 'e' || e.key === 'E') setTool('erase');
@@ -531,7 +602,7 @@
   });
 
   // export internals for part 2
-  TL._g = { app, save: () => save, setSave: (s) => { save = s; }, persist, queueSync, mergeProgress, progressPayload, show, go, unlock, checkProgressAch, totalStars, unlocked, nextLevel,
+  TL._g = { resetView: () => resetView(), app, save: () => save, setSave: (s) => { save = s; }, persist, queueSync, mergeProgress, progressPayload, show, go, unlock, checkProgressAch, totalStars, unlocked, nextLevel,
     renderTitle, renderMap, startLevel, setMode, updateBudget, updateUndo, renderInspector, toast, playCamera, resize, ACH, esc, icon, money, clone, $, $$, cv, ctx,
     dims: () => ({ W, H, DPR }), reduced, applyAudioSettings, setOnline, pingOnline, onlineState: () => onlineState, isAnchorPt, inZone, placeable, memberProblem, stopTest: () => stopTest(), runTest: () => runTest(), openPause: () => openPause() };
   // forward declarations resolved in game2.js
