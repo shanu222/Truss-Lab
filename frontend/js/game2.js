@@ -312,7 +312,8 @@
       <div id="lb-mini"></div>
       <button class="btn btn-expert" data-a="expert">${icon('i-eye')}<span><b>Watch the expert solution</b><small>Narrated build · load test · your design compared</small></span></button>
       <div class="modal-actions"><button class="btn" data-a="map">${icon('i-map')}Levels</button><button class="btn" data-a="improve">${icon('i-build')}Improve</button>${next ? `<button class="btn btn-go" data-a="next">Next ${icon('i-play')}</button>` : `<button class="btn btn-go" data-a="map">Done ${icon('i-check')}</button>`}</div>`,
-    { map: () => { closeModal(); G.go('map'); }, improve: () => { closeModal(); stopTest(); }, next: () => { closeModal(); G.startLevel(next); }, expert: () => TL.replay.open() }, null);
+    { map: () => { closeModal(); adBreak(() => G.go('map')); }, improve: () => { closeModal(); stopTest(); }, next: () => { closeModal(); adBreak(() => G.startLevel(next)); }, expert: () => TL.replay.open() }, null);
+    if (root.TL.native && root.TL.native.onResult) root.TL.native.onResult(lv, true, stars);
     [1, 2, 3].forEach((k) => { if (k <= stars) setTimeout(() => sfx.star(k), 250 + k * 220); });
     leaderboardMini(lv);
   }
@@ -361,12 +362,15 @@
       <div class="tip"><b>Engineer’s tip</b>${esc(info.tip)}</div>
       <button class="btn btn-expert" data-a="expert">${icon('i-eye')}<span><b>See how an engineer solves it</b><small>Narrated step-by-step build &amp; comparison</small></span></button>
       <div class="modal-actions"><button class="btn" data-a="retry">${icon('i-retry')}Run again</button><button class="btn btn-go" data-a="edit">${icon('i-build')}Fix bridge</button></div>`,
-    { edit: () => { closeModal(); stopTest(); }, retry: () => { closeModal(); stopTest(); runTest(); }, expert: () => TL.replay.open() }, () => { closeModal(); stopTest(); });
+    { edit: () => { closeModal(); adBreak(stopTest); }, retry: () => { closeModal(); stopTest(); runTest(); }, expert: () => TL.replay.open() }, () => { closeModal(); stopTest(); });
+    if (root.TL.native && root.TL.native.onResult) root.TL.native.onResult(lv, false, 0);
   }
 
   // ======================================================================
   // Modals
   // ======================================================================
+  // natural break between levels: the native app may show an interstitial here, then continues
+  function adBreak(fn) { if (root.TL.native && root.TL.native.adBreak) root.TL.native.adBreak(fn); else fn(); }
   let onEsc = null;
   function openModal(html, actions, esc_) {
     const card = $('#modal-card');
@@ -447,9 +451,11 @@
         <div class="row field"><span class="grow">Reduce motion &amp; effects</span><button class="switch" role="switch" id="s-reduced" aria-checked="${st.reduced}"></button></div>
       </div>
       ${online}
+      ${root.TL.native && root.TL.native.settingsHtml ? root.TL.native.settingsHtml() : ''}
       <div class="settings-sec"><h3>Data</h3><button class="btn btn-ghost danger" id="s-reset" style="width:100%">Reset all progress</button></div>
       <div class="modal-actions"><button class="btn btn-go" data-a="done">Done</button></div>`, { done: () => (back ? back() : closeModal()) }, () => (back ? back() : closeModal()));
     const card = $('#modal-card');
+    if (root.TL.native && root.TL.native.bindSettings) root.TL.native.bindSettings(card, () => openSettings(back));
     card.querySelector('#s-music').addEventListener('input', (e) => { st.music = +e.target.value; G.persist(); G.applyAudioSettings(); });
     card.querySelector('#s-sfx').addEventListener('input', (e) => { st.sfx = +e.target.value; G.persist(); G.applyAudioSettings(); });
     card.querySelector('#s-sfx').addEventListener('change', () => sfx.select());
@@ -861,6 +867,7 @@
   }
 
   // expose to part 1
+  G.openModal = openModal; G.closeModal = closeModal; G.modalOpen = () => !$('#modal').hidden; G.modalEscape = () => onEsc;
   Object.assign(G, { closeModal2: closeModal, runTest2: runTest, stopTest2: stopTest, togglePauseTest2: togglePauseTest, openPause2: openPause, openSettings2: openSettings, showHelp2: showHelp,
     burst2: burst, puff2: puff, calcPointer2: calcPointer, renderCalcList2: renderCalcList, renderBoard2: renderBoard, renderAch2: renderAch, calcCamera2: calcCamera });
   if (/[?&]debug\b/.test(location.search)) root.TL.debug = { app, save, E, LEVELS, openCalc, G };

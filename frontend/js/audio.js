@@ -3,6 +3,7 @@
   'use strict';
   let ac = null, master = null, sfxBus = null, musicBus = null, rumble = null;
   let sfxVol = 0.8, musicVol = 0.45, musicOn = false, musicTimer = null, intensity = 0;
+  let held = false; // true while the app is in the background or a full-screen ad is showing
 
   function ctx() {
     if (!ac) {
@@ -15,7 +16,7 @@
       sfxBus = ac.createGain(); sfxBus.gain.value = sfxVol; sfxBus.connect(master);
       musicBus = ac.createGain(); musicBus.gain.value = musicVol * 0.5; musicBus.connect(master);
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state === 'suspended' && !held) ac.resume();
     return ac;
   }
   function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -147,6 +148,9 @@
       // lower the music while the narrator speaks
       duck(on) { if (!ac) return; musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.linearRampToValueAtTime(musicVol * 0.5 * (on ? 0.35 : 1), ac.currentTime + 0.4); },
       startRumble, stopRumble,
+      // silence everything (app backgrounded / ad on screen) and bring it back afterwards
+      hold() { held = true; if (ac && ac.state === 'running') ac.suspend(); },
+      release() { held = false; if (ac && ac.state === 'suspended') ac.resume(); },
       isRunning() { return !!ac && ac.state === 'running'; }
     }
   });

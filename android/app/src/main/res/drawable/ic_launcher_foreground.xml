@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TrussLab adaptive icon foreground: Warren truss on an orange deck (fits the 66dp safe zone) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#33000000" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M24,68 L34,44 L44,68 L54,44 L64,68 L74,44 L84,68 M34,44 L74,44 M24,68 L84,68"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M24,66 L34,42 L44,66 L54,42 L64,66 L74,42 L84,66 M34,42 L74,42 M24,66 L84,66"/>
+    <path android:strokeColor="#FF7A1A" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M19,74 L89,74"/>
+    <path android:fillColor="#FFC93C" android:pathData="M24,66m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0 M44,66m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0 M64,66m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0 M84,66m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0 M34,42m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0 M54,42m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0 M74,42m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0"/>
+</vector>

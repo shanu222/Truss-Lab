@@ -19,7 +19,7 @@
   // ======================================================================
   // Save data
   // ======================================================================
-  const DEFAULT_SAVE = () => ({ v: 1, stars: {}, best: {}, designs: {}, ach: {}, calc: {}, stats: { tests: 0, collapses: 0 },
+  const DEFAULT_SAVE = () => ({ v: 1, stars: {}, best: {}, designs: {}, ach: {}, calc: {}, skips: {}, stats: { tests: 0, collapses: 0 },
     settings: { music: 0.45, sfx: 0.8, labels: false, exaggerate: 30, reduced: PREFERS_REDUCED, voice: true }, player: null, seenHelp: false });
   function loadSave() {
     try {
@@ -87,6 +87,7 @@
       else if (!on) el.hidden = true;
     });
     app.screen = name;
+    if (root.TL.native && root.TL.native.onScreen) root.TL.native.onScreen(name);
     if (name !== 'play') { audio.stopRumble(); audio.setIntensity(0); }
   }
   function go(name) {
@@ -137,8 +138,10 @@
     if (solved >= PROBLEMS.length) unlock('calcAll');
   }
   const totalStars = () => LEVELS.reduce((n, l) => n + (save.stars[l.id] || 0), 0);
-  const unlocked = (i) => i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0;
-  const nextLevel = () => LEVELS.find((l, i) => unlocked(i) && !save.stars[l.id]);
+  const skipped = (l) => !!(l && save.skips && save.skips[l.id]);
+  const unlocked = (i) => i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0 || skipped(LEVELS[i]);
+  // a level the player skipped past (rewarded unlock) isn't "next" any more
+  const nextLevel = () => LEVELS.find((l, i) => unlocked(i) && !save.stars[l.id] && !skipped(LEVELS[i + 1]));
 
   // ======================================================================
   // Title
@@ -190,15 +193,21 @@
     LEVELS.forEach((l, i) => {
       if (l.world !== wi) return;
       const open = unlocked(i), st = save.stars[l.id] || 0, best = save.best[l.id];
+      // the first locked level can be unlocked by watching a rewarded ad (native app only)
+      const skippable = !open && i > 0 && unlocked(i - 1) && !!(root.TL.native && root.TL.native.canSkip && root.TL.native.canSkip());
       const b = document.createElement('button');
-      b.className = 'lvcard'; b.disabled = !open; b.style.setProperty('--wc', w.color);
+      b.className = 'lvcard' + (skippable ? ' skippable' : ''); b.disabled = !open && !skippable; b.style.setProperty('--wc', w.color);
       b.style.animationDelay = `${(grid.children.length) * 0.05}s`;
       b.setAttribute('aria-label', open ? `Level ${l.id} ${l.name}, ${st} stars` : `Level ${l.id} locked`);
-      b.innerHTML = `<canvas width="480" height="236"></canvas>${open ? '' : `<span class="lv-lock">${icon('i-lock')}</span>`}${best ? `<span class="lv-best">${money(best.cost)}</span>` : ''}
+      b.innerHTML = `<canvas width="480" height="236"></canvas>${open ? '' : `<span class="lv-lock">${icon('i-lock')}</span>`}${skippable ? `<span class="lv-skip">${icon('i-play')}Watch ad to unlock</span>` : ''}${best ? `<span class="lv-best">${money(best.cost)}</span>` : ''}
         <div class="lv-info"><div class="lv-top"><span class="lv-num">${l.id}</span><span class="lv-stars">${[1, 2, 3].map((n) => `<span class="st${n <= st ? ' on' : ''}">${icon('i-star')}</span>`).join('')}</span></div>
         <span class="lv-name">${esc(l.name)}</span>
         <span class="lv-meta">${icon('i-truck')}${esc(E.VEHICLES[l.vehicle].name)} · ${l.gap[1] - l.gap[0]} m span · ${money(l.budget)}</span></div>`;
-      b.addEventListener('click', () => { audio.unlock(); sfx.click(); startLevel(l); });
+      b.addEventListener('click', () => {
+        audio.unlock(); sfx.click();
+        if (open) { startLevel(l); return; }
+        root.TL.native.offerSkip(l, () => { save.skips = save.skips || {}; save.skips[l.id] = Date.now(); persist(); renderMap(wi); toast(`${l.id} unlocked. Good luck, engineer!`, 'good'); });
+      });
       grid.appendChild(b);
       drawPreview(b.querySelector('canvas'), l, best ? best.design : (l.initial || null));
     });

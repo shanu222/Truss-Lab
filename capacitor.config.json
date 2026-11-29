@@ -1,0 +1,21 @@
+{
+  "appId": "com.resiliencetechlabs.trusslab",
+  "appName": "TrussLab",
+  "webDir": "frontend/dist-app",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#0d1117",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" },
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 2500,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#0d1117",
+      "showSpinner": false
+    }
+  }
+}

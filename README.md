@@ -45,6 +45,9 @@ docs/       DEPLOYMENT.md, TESTING-REPORT.md
 | `npm run preview` | Serves `frontend/dist` locally with the production headers |
 | `npm run levels` | Regenerates `shared/levels.js` from `tools/author.cjs` |
 
+## Android app
+Native Android app (Capacitor 8, AdMob, Play-ready): see **[docs/ANDROID.md](docs/ANDROID.md)** and the store listing kit in **[store/](store/LISTING.md)**.
+
 ## Deploy
 See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**: step-by-step Railway + Postgres + Vercel setup, and every environment variable explained.
 

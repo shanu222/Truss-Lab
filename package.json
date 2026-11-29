@@ -4,7 +4,9 @@
   "private": true,
   "description": "TrussLab: bridge engineering game with real structural analysis. Frontend (Vercel) + API (Railway) + PostgreSQL.",
   "license": "UNLICENSED",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node frontend/build.mjs",
     "start": "node backend/src/server.js",
@@ -13,9 +15,26 @@
     "test": "node tests/engine.test.mjs && node tests/levels.test.mjs",
     "test:api": "node tests/api.test.mjs",
     "test:e2e": "node frontend/build.mjs && python3 tests/e2e.py",
-    "preview": "node frontend/build.mjs && node tests/serve.mjs"
+    "preview": "node frontend/build.mjs && node tests/serve.mjs",
+    "android:debug": "node tools/android.mjs debug",
+    "android:release": "node tools/android.mjs release",
+    "android:open": "npx cap open android",
+    "store-assets": "node tools/store-assets.mjs"
   },
   "dependencies": {
     "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
   }
 }

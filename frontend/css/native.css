@@ -1,0 +1,56 @@
+/* TrussLab Android app layer: only bundled into the APP=android build.
+   Safe areas come from Capacitor's SystemBars (--safe-area-inset-*), the banner height from native.js (--ad-h). */
+html.native {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --sab0: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  /* every bottom-anchored element already adds --sab, so the banner just becomes part of it */
+  --sab: calc(var(--sab0) + var(--ad-h, 0px));
+}
+/* feel like an app, not a page: no text selection, no long-press callouts, no rubber-band scrolling */
+html.native, html.native body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.native input, html.native textarea, html.native .code { -webkit-user-select: text; user-select: text; }
+html.native ::-webkit-scrollbar { width: 0; height: 0; }
+html.native .btn:hover, html.native .lvcard:not(:disabled):hover { transform: none; filter: none; }
+html.native .title-foot { display: none; }
+/* keep UI clear of camera cut-outs in landscape (the canvas still draws edge to edge) */
+html.native #ui { left: var(--sal); right: var(--sar); }
+html.native .modal { padding: calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal)); }
+html.native .modal-card { max-height: 100%; overscroll-behavior: contain; }
+html.native .unlock { top: calc(12px + var(--sat)); }
+
+/* Material-style touch ripple */
+html.native .btn, html.native .icon-btn, html.native .tool, html.native .lvcard, html.native .wtab { -webkit-tap-highlight-color: transparent; }
+html.native .btn::before, html.native .lvcard::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--rx, 50%) var(--ry, 50%), rgba(255,255,255,.28) 0, transparent 60%);
+  opacity: 0; transition: opacity .35s;
+}
+html.native .btn:active::before, html.native .lvcard:active::before { opacity: 1; transition: none; }
+html.native .btn { position: relative; overflow: hidden; }
+
+/* settings rows (privacy, rate, share) */
+.set-link { width: 100%; justify-content: flex-start; gap: 12px; margin-top: 8px; padding: 12px 14px; text-transform: none; letter-spacing: 0; font: 600 15px var(--body); text-align: left; }
+.set-link > svg:first-child { color: var(--hazard); font-size: 20px; }
+.set-link > svg:last-child { transform: rotate(180deg); opacity: .5; font-size: 16px; }
+.set-link b { display: block; font-weight: 600; }
+.set-link small { display: block; color: var(--muted); font-size: 12px; }
+
+/* rewarded unlock on the level map */
+.lvcard.skippable { cursor: pointer; filter: none; }
+.lvcard.skippable .lv-lock { background: rgba(10,14,20,.55); }
+.lv-skip {
+  position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 5px 12px; border-radius: 99px; font: 800 13px var(--display); letter-spacing: .08em; text-transform: uppercase;
+  color: #1c0d00; background: linear-gradient(180deg, #ffd36a, var(--hazard)); box-shadow: 0 4px 14px rgba(0,0,0,.4);
+}
+.lv-skip svg { font-size: 13px; }
+
+/* Android snackbar */
+.snackbar {
+  position: fixed; left: 50%; bottom: calc(18px + var(--sab)); z-index: 400; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  max-width: min(92vw, 480px); padding: 13px 18px; border-radius: 10px; background: #2b323c; color: #f3f5f8; font: 600 14px var(--body);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: opacity .2s, transform .25s var(--ease);
+}
+.snackbar.show { opacity: 1; transform: translate(-50%, 0); }

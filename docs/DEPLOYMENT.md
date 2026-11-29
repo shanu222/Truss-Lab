@@ -20,7 +20,7 @@ Deploy order: **Railway first** (you need the API URL), then **Vercel**, then go
 |---|---|---|
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (Railway reference) | Railway (pick it from the dropdown) |
 | `TOKEN_PEPPER` | random ≥ 32 chars, e.g. output of `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` | **You (secret)** |
-| `ALLOWED_ORIGINS` | your Vercel URL, e.g. `https://trusslab.vercel.app` (comma-separate several; add a custom domain too) | **You** (fill after step 2) |
+| `ALLOWED_ORIGINS` | your Vercel URL **plus `https://localhost` for the Android app**, e.g. `https://trusslab.vercel.app,https://localhost` (comma-separate; add a custom domain too) | **You** (fill after step 2) |
 | `NODE_ENV` | `production` | You |
 | `DATABASE_SSL` | `auto` (default; no TLS on the private `*.railway.internal` network) | optional |
 | `PORT` | **don't set**: Railway injects it | Railway |
@@ -38,7 +38,8 @@ Deploy order: **Railway first** (you need the API URL), then **Vercel**, then go
 | Variable | Value | Notes |
 |---|---|---|
 | `API_URL` | `https://YOUR-API.up.railway.app` (no trailing slash) | Public, not secret. Baked into the page and its Content-Security-Policy at build time. |
-| `SITE_URL` | `https://YOUR-GAME.vercel.app` | Optional: canonical + link-preview image + sitemap |
+| `SITE_URL` | `https://YOUR-GAME.vercel.app` | Canonical + link-preview image + sitemap |
+| `CONTACT_EMAIL` | your support email | Shown on `/privacy` (the policy the Play Store listing links to) |
 
 4. Deploy, then **go back to Railway** and set `ALLOWED_ORIGINS` to the exact Vercel URL. Railway redeploys automatically.
 
