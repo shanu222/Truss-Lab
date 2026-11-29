@@ -65,7 +65,7 @@
     const road = E.roadChain(d, lv);
     if (!road.ok) { G.toast(`The road has a gap at ${road.gapAt.toFixed(1)} m. It must run unbroken from bank to bank.`, 'bad'); sfx.error(); return; }
     const result = E.testBridge(d, lv, { keepSteps: true, step: STEP });
-    save().stats.tests++; G.persist();
+    save().stats.tests++; (save().tried || (save().tried = {}))[lv.id] = true; G.persist();
     // peak force per member across the run (for the inspector)
     const peak = d.members.map(() => ({ N: 0, util: 0 }));
     (result.steps || []).forEach((s) => { if (!s.util) return; s.util.forEach((u, i) => { if (u >= peak[i].util) peak[i] = { N: s.N[i], util: u }; }); });
@@ -310,8 +310,9 @@
       <p class="sub small" style="margin:-4px 0 12px">${stars < 3 ? `3 stars at ${money(lv.stars[1])} or less` : 'Within the 3-star cost target'}</p>
       <div class="lesson"><span>Engineering lesson</span><h4>${esc(lv.lesson[0])}</h4><p>${esc(lv.lesson[1])}</p></div>
       <div id="lb-mini"></div>
+      <button class="btn btn-expert" data-a="expert">${icon('i-eye')}<span><b>Watch the expert solution</b><small>Narrated build · load test · your design compared</small></span></button>
       <div class="modal-actions"><button class="btn" data-a="map">${icon('i-map')}Levels</button><button class="btn" data-a="improve">${icon('i-build')}Improve</button>${next ? `<button class="btn btn-go" data-a="next">Next ${icon('i-play')}</button>` : `<button class="btn btn-go" data-a="map">Done ${icon('i-check')}</button>`}</div>`,
-    { map: () => { closeModal(); G.go('map'); }, improve: () => { closeModal(); stopTest(); }, next: () => { closeModal(); G.startLevel(next); } }, null);
+    { map: () => { closeModal(); G.go('map'); }, improve: () => { closeModal(); stopTest(); }, next: () => { closeModal(); G.startLevel(next); }, expert: () => TL.replay.open() }, null);
     [1, 2, 3].forEach((k) => { if (k <= stars) setTimeout(() => sfx.star(k), 250 + k * 220); });
     leaderboardMini(lv);
   }
@@ -358,8 +359,9 @@
     openModal(`<div class="fail-icon">${icon(info.icon)}</div><h2>${info.title}</h2><p class="sub">${esc(E.VEHICLES[lv.vehicle].name)} test failed</p>
       <div class="fail-detail">${detail}</div>
       <div class="tip"><b>Engineer’s tip</b>${esc(info.tip)}</div>
+      <button class="btn btn-expert" data-a="expert">${icon('i-eye')}<span><b>See how an engineer solves it</b><small>Narrated step-by-step build &amp; comparison</small></span></button>
       <div class="modal-actions"><button class="btn" data-a="retry">${icon('i-retry')}Run again</button><button class="btn btn-go" data-a="edit">${icon('i-build')}Fix bridge</button></div>`,
-    { edit: () => { closeModal(); stopTest(); }, retry: () => { closeModal(); stopTest(); runTest(); } }, () => { closeModal(); stopTest(); });
+    { edit: () => { closeModal(); stopTest(); }, retry: () => { closeModal(); stopTest(); runTest(); }, expert: () => TL.replay.open() }, () => { closeModal(); stopTest(); });
   }
 
   // ======================================================================
@@ -389,12 +391,14 @@
     openModal(`<h2>Paused</h2><p class="sub">${esc(lv.id)} · ${esc(lv.name)}</p>
       <div class="menu-list">
         <button class="btn btn-go" data-a="resume">${icon('i-play')}Resume</button>
+        ${(save().tried && save().tried[lv.id]) || save().stars[lv.id] ? `<button class="btn" data-a="expert">${icon('i-eye')}Expert solution</button>` : ''}
         <button class="btn" data-a="restart">${icon('i-retry')}Restart level</button>
         <button class="btn" data-a="help">${icon('i-eye')}How to play</button>
         <button class="btn" data-a="settings">${icon('i-gear')}Settings</button>
         <button class="btn" data-a="quit">${icon('i-map')}Exit to levels</button>
       </div>`, {
       resume: resume,
+      expert: () => TL.replay.open(),
       restart: () => confirmBox('Restart level?', 'Your current design will be cleared (undo can bring it back).', 'Restart', () => {
         closeModal(); stopTest();
         const before = clone(app.design);
@@ -837,7 +841,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (app.shake > 0) { ctx.translate((Math.random() - 0.5) * app.shake, (Math.random() - 0.5) * app.shake); app.shake = Math.max(0, app.shake - dt * 30); }
-    if (app.screen === 'play' && app.level && app.cam) {
+    if (app.screen === 'play' && app.level && app.cam && app.replay && TL.replay) {
+      TL.replay.update(dt); TL.replay.draw(ctx, t);
+    } else if (app.screen === 'play' && app.level && app.cam) {
       updateTest(dt); updateCollapse(dt);
       drawPlay(t);
     } else if (app.screen === 'calc' && app.calc) {
@@ -850,7 +856,7 @@
   }
 
   // expose to part 1
-  Object.assign(G, { runTest2: runTest, stopTest2: stopTest, togglePauseTest2: togglePauseTest, openPause2: openPause, openSettings2: openSettings, showHelp2: showHelp,
+  Object.assign(G, { closeModal2: closeModal, runTest2: runTest, stopTest2: stopTest, togglePauseTest2: togglePauseTest, openPause2: openPause, openSettings2: openSettings, showHelp2: showHelp,
     burst2: burst, puff2: puff, calcPointer2: calcPointer, renderCalcList2: renderCalcList, renderBoard2: renderBoard, renderAch2: renderAch, calcCamera2: calcCamera });
   if (/[?&]debug\b/.test(location.search)) root.TL.debug = { app, save, E, LEVELS, openCalc, G };
 

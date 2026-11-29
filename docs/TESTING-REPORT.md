@@ -7,12 +7,13 @@ Date: 28 Nov 2026 · Node 22 · PostgreSQL 17 (real server, local) · Google Chr
 | Engine vs hand calculations | `npm test` | ✅ 18/18 |
 | Levels + calc problems | `npm test` | ✅ 15 levels solvable with ★★★, 3 Failure Files start broken, 12 calc problems valid |
 | API on real PostgreSQL | `npm run test:api` | ✅ 33/33 |
-| Full-stack browser E2E | `npm run test:e2e` | ✅ 39/39 (no console errors, no CSP violations) |
+| Full-stack browser E2E | `npm run test:e2e` | ✅ 47/47 (no console errors, no CSP violations) |
 
 ## What the tests prove
 - **Physics is correct:** member forces match textbook answers (Pratt truss by the method of sections, triangle by the method of joints), Euler loads and capacities match hand calculations, mechanisms are detected.
 - **Every level is fair:** each level ships with a reference solution, optimised by the authoring tool and re-verified, and budgets and star targets derive from it. Empty sites and Failure File starting designs must fail.
 - **Backend:** registration, auth, server-side design verification (failing, under-designed and malformed designs rejected), ranking and tie-breaking, global board, progress merge and isolation, rename, CORS allow/deny, rate limiting, 400/401/404/405/413 handling, security headers, tokens never logged.
+- **Expert Solution replay:** opens from the failure screen, narrates with real figures, builds members progressively, runs the expert load test, explains the player's specific failure (e.g. under-sized buckling chord), pause/resume works, closing restores the player's design untouched, and the pause menu offers it after an attempt. Captions never rush ahead even when no speech voices are installed.
 - **Real gameplay:** a bridge built with real mouse drags; undo/redo; length rules; inspector; test → win (★★★) → achievement → join leaderboard → server-verified world rank; next level; pause/resume; Quebec failure with a numeric report; leaderboards UI; Calc Challenge (wrong sense caught, correct answer, worked solution); settings persistence; progress restore on a second browser via transfer code; phone-sized touch build and test with no overflow.
 
 ## Not verified here

@@ -144,6 +144,8 @@
         if (m <= 0) stopMusic(); else if (ac) startMusic();
       },
       setIntensity(v) { intensity = v; },
+      // lower the music while the narrator speaks
+      duck(on) { if (!ac) return; musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.linearRampToValueAtTime(musicVol * 0.5 * (on ? 0.35 : 1), ac.currentTime + 0.4); },
       startRumble, stopRumble,
       isRunning() { return !!ac && ac.state === 'running'; }
     }

@@ -20,7 +20,7 @@
   // Save data
   // ======================================================================
   const DEFAULT_SAVE = () => ({ v: 1, stars: {}, best: {}, designs: {}, ach: {}, calc: {}, stats: { tests: 0, collapses: 0 },
-    settings: { music: 0.45, sfx: 0.8, labels: false, exaggerate: 30, reduced: PREFERS_REDUCED }, player: null, seenHelp: false });
+    settings: { music: 0.45, sfx: 0.8, labels: false, exaggerate: 30, reduced: PREFERS_REDUCED, voice: true }, player: null, seenHelp: false });
   function loadSave() {
     try {
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
@@ -246,6 +246,9 @@
     const insp = document.getElementById('p-insp');
     // on narrow screens the inspector sits above the dock: keep the bridge visible above it
     if (W <= 900 && insp && !insp.hidden && app.sel >= 0) bottom = Math.max(bottom, H - insp.getBoundingClientRect().top + 8);
+    const rp = document.getElementById('rp-card');
+    if (app.replay && rp) bottom = Math.max(bottom, H - rp.getBoundingClientRect().top + 10);
+    if (app.replay) return S.camera(app.level, W, H, { top: mobile ? 128 : 84, bottom, left: 18, right: 18 });
     return S.camera(app.level, W, H, { top: (mobile ? 128 : 84) + (app.briefHidden ? 0 : 44), bottom, left: 18, right: W > 900 && app.sel >= 0 ? 320 : 18 });
   }
   function setMode(mode) {
@@ -278,8 +281,8 @@
   function setTool(t) { app.tool = t; renderTools(); sfx.click(); }
   $$('.tool').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 
-  function updateBudget() {
-    const lv = app.level, c = E.designCost(app.design, lv).cost;
+  function updateBudget(design) {
+    const lv = app.level, c = E.designCost(design || app.design, lv).cost;
     const over = c > lv.budget;
     $('#p-cost').textContent = money(c);
     $('#p-budget-val').textContent = money(lv.budget);
@@ -511,7 +514,7 @@
   root.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT')) return;
     if (!$('#modal').hidden) { if (e.key === 'Escape' && modalEscape) { e.preventDefault(); modalEscape(); } return; }
-    if (app.screen === 'play') {
+    if (app.screen === 'play' && !app.replay) {
       if (e.key === 'Escape') { e.preventDefault(); if (app.mode === 'test') stopTest(); else openPause(); return; }
       if (app.mode === 'build') {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }

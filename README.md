@@ -9,6 +9,7 @@ A Resilience Technologies Labs game.
 - **Real structural engine:** direct stiffness method, Euler buckling, steel yield, tension-only cables, moving vehicle loads every 25 cm, LRFD-style load factors (1.2D + 1.6L), deflection limit L/300.
 - **Live force heat map** (blue = tension, red = compression), deflection magnifier, force labels, and an inspector with every member's capacity and last-test utilisation.
 - **Cinematic failures:** progressive collapse physics, buckling kinks, torn connections, splashes, slow motion and camera shake, then an engineer's report explaining exactly why it failed.
+- **Expert Solution replay** (from the win, fail or pause screen): the verified reference design is built member by member with voice narration and captions explaining every engineering decision, using real numbers from the analysis. It's then load-tested and compared with the player's design: missing members in green, unnecessary ones in red, under-sized sections in orange. Narration uses the browser's built-in speech engine (no external service), with a voice toggle and pause/step controls.
 - **12 Calc Challenges:** textbook truss problems (method of joints, method of sections, zero-force members) checked by the engine, with worked solutions.
 - **Stars, budgets, 12 achievements, local saves**, plus **online leaderboards verified on the server** and **cross-device progress** via a transfer code.
 - **Generated sound and music**, settings for audio, motion, labels and deflection scale, pause/resume, keyboard shortcuts, and touch controls.
