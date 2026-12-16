@@ -81,7 +81,8 @@ const page = html
   .replace('<!--CSP-->', () => meta.join('\n  '))
   .replace('<!--SITE_META-->', () => siteMeta.join('\n  '))
   .replace('</head>', `  <link rel="stylesheet" href="/${cssName}">\n</head>`)
-  .replace('</body>', `<script src="/${jsName}" defer></script>\n</body>`);
+  .replace('</body>', `<script src="/${jsName}" defer></script>${APP ? '' : '\n<script src="/_vercel/insights/script.js" defer></script>'}\n</body>`);
+// Vercel Web Analytics (website only, not the Android app): same-origin script, so the CSP stays 'self'
 fs.writeFileSync(path.join(dist, 'index.html'), page);
 fs.cpSync(path.join(here, 'public'), dist, { recursive: true, filter: (src) => !APP || !/(og.png|privacy.html|terms.html|app-ads.txt)$/.test(src) });
 // privacy policy: fill in the contact address (CONTACT_EMAIL) so Play reviewers and players can reach you
