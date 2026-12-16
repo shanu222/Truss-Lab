@@ -47,8 +47,9 @@ const js = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => `/
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 
 const csp = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
-  `connect-src 'self'${apiOrigin ? ' ' + apiOrigin : ''}`, "media-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"
+  "default-src 'self'", "script-src 'self' https://*.googletagmanager.com", "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com", "font-src 'self'",
+  `connect-src 'self'${apiOrigin ? ' ' + apiOrigin : ''} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`, "media-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"
 ].join('; ');
 const meta = APP ? [
   // no CSP meta in the app: Capacitor injects its bridge as an inline script, and the app only loads its own bundled files
@@ -81,10 +82,10 @@ const page = html
   .replace('<!--CSP-->', () => meta.join('\n  '))
   .replace('<!--SITE_META-->', () => siteMeta.join('\n  '))
   .replace('</head>', `  <link rel="stylesheet" href="/${cssName}">\n</head>`)
-  .replace('</body>', `<script src="/${jsName}" defer></script>${APP ? '' : '\n<script src="/_vercel/insights/script.js" defer></script>'}\n</body>`);
-// Vercel Web Analytics (website only, not the Android app): same-origin script, so the CSP stays 'self'
+  .replace('</body>', `<script src="/${jsName}" defer></script>${APP ? '' : '\n<script src="/_vercel/insights/script.js" defer></script>\n<script src="/ga.js" async></script>'}\n</body>`);
+// Vercel Web Analytics + Google Analytics (website only, not the Android app)
 fs.writeFileSync(path.join(dist, 'index.html'), page);
-fs.cpSync(path.join(here, 'public'), dist, { recursive: true, filter: (src) => !APP || !/(og.png|privacy.html|terms.html|app-ads.txt)$/.test(src) });
+fs.cpSync(path.join(here, 'public'), dist, { recursive: true, filter: (src) => !APP || !/(og.png|privacy.html|terms.html|app-ads.txt|ga.js)$/.test(src) });
 // privacy policy: fill in the contact address (CONTACT_EMAIL) so Play reviewers and players can reach you
 const privacyFile = path.join(dist, 'privacy.html');
 if (fs.existsSync(privacyFile)) {
